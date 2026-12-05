@@ -21,6 +21,14 @@ body{font-size:15px}.eyebrow{font-size:10px}.breadcrumb{font-size:12px}.nav-item
 .office-art-seal{position:relative;width:108px;height:108px;object-fit:contain;border-radius:50%;box-shadow:0 9px 25px #24000040}
 .footer-logo{width:20px;height:20px;object-fit:contain;vertical-align:middle}
 @media(max-width:650px){.brand-seal{width:36px;height:36px}.office-art-seal{width:88px;height:88px}}
+.auth-success{padding:11px 12px;border:1px solid #d8e4d0;border-radius:4px;background:#f1f6ed;color:#4f6f48;font-size:11px;line-height:1.5}
+.auth-form select,.booking-form select,.professor-form select{height:40px;border:1px solid #e4dfd7;border-radius:4px;background:#fff;padding:0 11px;font:400 12px 'DM Sans',sans-serif;color:var(--ink)}
+.booking-form select:focus,.auth-form select:focus{border-color:#a77b70;outline:2px solid #80000018}
+.appointment-date-list{display:grid;gap:5px;margin-top:13px}
+.appointment-date-list .row-action{justify-content:flex-start;text-align:left}
+.faculty-dashboard .calendar-grid{max-width:430px;margin:10px 0}
+.faculty-dashboard .calendar-days{max-width:430px}
+@media(max-width:650px){.top-actions .request-reschedule{padding:7px 8px;font-size:9px}.faculty-dashboard .calendar-grid,.faculty-dashboard .calendar-days{max-width:none}}
 .main-messages-area{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .main-messages-area .messages-content-wrap{width:100%;max-width:none;margin:0;padding:21px 28px 14px;min-height:0;flex:1;display:flex;flex-direction:column}
 .main-messages-area .messages-page{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:0}
@@ -30,3 +38,32 @@ body{font-size:15px}.eyebrow{font-size:10px}.breadcrumb{font-size:12px}.nav-item
 .main-messages-area .chat-sidebar{background:#fffdfa}
 .main-messages-area .chat-conversation{background:#fffdfa}
 @media(max-width:650px){.main-messages-area .messages-content-wrap{padding:14px 9px 9px}.main-messages-area .messages-page .page-title-row{margin-bottom:9px;align-items:center}.main-messages-area .page-title-row h1{font-size:21px}.main-messages-area .chat-panel{grid-template-columns:105px minmax(0,1fr);min-height:0}.main-messages-area .outline-button{margin-top:0}}
+/* Local account access */
+.auth-shell{min-height:100vh;padding:32px 20px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 15%,#eee5d7 0,transparent 42%),#f6f5f2}.auth-back{position:absolute;top:28px;left:32px;color:#706960;text-decoration:none;font-size:12px}.auth-back:hover{color:var(--maroon)}.auth-card{width:min(100%,460px);padding:38px;background:var(--paper);border:1px solid #ebe8e2;border-radius:8px;box-shadow:0 18px 60px #30291d12}.auth-card h1{font:600 30px/1.2 'Manrope',sans-serif;letter-spacing:-.05em;margin:10px 0 6px}.auth-card>p{font-size:12px;color:#817b73;margin:0 0 24px}.auth-role-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e8e3db;border-radius:5px;padding:3px;margin-bottom:22px}.auth-role-tabs button{border:0;background:transparent;padding:9px;font-size:11px;color:#777168;border-radius:3px}.auth-role-tabs button.selected{background:#f3e9e6;color:var(--maroon);font-weight:700}.auth-form{display:grid;gap:14px}.auth-form label{display:grid;gap:6px;color:#504a42;font-size:10px;font-weight:700}.auth-form input{height:40px;border:1px solid #e4dfd7;border-radius:4px;background:#fff;padding:0 11px;font-size:12px;font-weight:400;color:var(--ink)}.auth-form input:focus{border-color:#a77b70;outline:2px solid #80000018}.auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.auth-submit{height:42px;margin-top:2px;width:100%;font-size:12px}.auth-error{margin:0;color:#a02f29;font-size:11px;line-height:1.5}.auth-switch{text-align:center;border-top:1px solid #efede8;padding-top:18px;margin-top:22px;color:#79736b;font-size:11px}.auth-switch button{border:0;background:none;color:var(--maroon);font-weight:700;padding:3px 4px}.auth-note{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:20px;color:#999187;font-size:9px}.auth-note svg{color:#9d8a5a}@media(max-width:520px){.auth-shell{padding:75px 16px 24px;align-items:start}.auth-back{top:22px;left:20px}.auth-card{padding:27px 21px}.auth-card h1{font-size:26px}}
+
+/* Booking dialog controls and login password visibility */
+.booking-form > .form-grid,
+.booking-form > .booking-extra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.booking-form .field-wide { grid-column: 1 / -1; display: grid; min-width: 0; gap: 6px; }
+.booking-form select,
+.booking-form textarea { width: 100%; min-width: 0; }
+.booking-form textarea { display: block; min-height: 92px; padding: 10px 12px; border: 1px solid #e6e0d7; border-radius: 4px; background: #fffdfa; color: #282420; line-height: 1.45; resize: vertical; }
+.booking-form textarea::placeholder { color: #aaa39a; }
+.password-input-wrap { display: block; position: relative; width: 100%; }
+.password-input-wrap input { width: 100%; padding-right: 44px; }
+.password-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: #827a70; }
+.password-toggle:hover { color: var(--maroon); background: #f5f0e9; }
+.password-toggle:active:not(:disabled) { transform: translateY(-50%); }
+@media (max-width: 560px) { .booking-form > .form-grid, .booking-form > .booking-extra-fields { grid-template-columns: minmax(0, 1fr); } .booking-form .field-wide { grid-column: auto; } }
+.appointment-student-note { display: block; margin-top: 3px; padding: 8px 10px; border-left: 2px solid #c8ab68; background: #faf6ed; color: #665c4d; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.appointment-student-note b { color: #514531; }
+
+/* Appointment detail actions */
+.appointment-info .meet-link { width: fit-content; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 9px 12px; border: 1px solid #7e1714; border-radius: 5px; background: #800000; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 0 2px 5px #5000001a; transition: background .18s ease, box-shadow .18s ease, transform .18s ease; }
+.appointment-info .meet-link:hover { background: #650000; color: #fff; box-shadow: 0 5px 12px #50000026; transform: translateY(-1px); }
+.appointment-info .meet-link:focus-visible { outline: 2px solid #b98530; outline-offset: 3px; }
+.appointment-info .meet-link svg:first-child { flex: none; }
+.appointment-info .appointment-student-note { display: grid; justify-items: start; gap: 4px; width: min(100%, 620px); margin-top: 8px; padding: 10px 13px; border: 1px solid #eee4d0; border-left: 3px solid #bd9a4d; border-radius: 5px; background: linear-gradient(110deg, #fbf7ee, #fffdfa 78%); color: #514a3e; box-shadow: 0 2px 7px #392d1708; white-space: normal; }
+.appointment-info .student-note-label { display: inline-flex; align-items: center; gap: 6px; color: #8a6a25; font-size: 9px; font-weight: 800; letter-spacing: .075em; text-transform: uppercase; }
+.appointment-info .student-note-label svg { flex: none; }
+.appointment-info .appointment-student-note p { margin: 0; color: #514a3e; font-size: 11px; font-weight: 400; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
