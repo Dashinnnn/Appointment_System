@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc -b && vite build", "preview": "vite preview" },
-  "dependencies": { "@vitejs/plugin-react": "^4.3.4", "lucide-react": "^0.468.0", "react": "^18.3.1", "react-dom": "^18.3.1", "socket.io-client": "^4.8.1", "vite": "^6.0.0" },
+  "scripts": { "dev": "npm --prefix frontend run dev", "build": "npm --prefix frontend run build", "preview": "npm --prefix frontend run preview", "server": "node backend/server/index.js", "dev:server": "node --watch backend/server/index.js", "db:migrate": "node backend/server/scripts/migrate.js", "seed:local": "node backend/server/scripts/seedLocal.js", "docker:up": "docker compose up -d", "docker:down": "docker compose down" },
+  "dependencies": { "@vitejs/plugin-react": "^4.3.4", "bcryptjs": "^2.4.3", "dotenv": "^16.4.7", "express": "^4.21.2", "jsonwebtoken": "^9.0.2", "lucide-react": "^0.468.0", "pg": "^8.13.1", "react": "^18.3.1", "react-dom": "^18.3.1", "socket.io-client": "^4.8.1", "vite": "^6.0.0" },
   "devDependencies": { "@types/react": "^18.3.12", "@types/react-dom": "^18.3.1", "typescript": "^5.7.2" }
 }
