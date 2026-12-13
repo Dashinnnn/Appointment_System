@@ -42,7 +42,7 @@ export async function saveGoogleAuthorization(code, state) {
   return claims.sub
 }
 
-export async function createMeetEvent({ title, description, startsAt, attendee, facultyId }) {
+export async function createMeetEvent({ title, description, startsAt, endsAt, attendee, facultyId }) {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env
   if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) throw Object.assign(new Error('Google Meet is not configured.'), { status: 503 })
   const account = await pool.query("SELECT google_refresh_token FROM users WHERE id=$1 AND role IN ('faculty','superadmin')", [facultyId])
@@ -57,7 +57,7 @@ export async function createMeetEvent({ title, description, startsAt, attendee, 
   const calendarId = encodeURIComponent(process.env.GOOGLE_CALENDAR_ID ?? 'primary')
   const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?conferenceDataVersion=1&sendUpdates=all`, {
     method: 'POST', headers: { Authorization: `Bearer ${tokenData.access_token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ summary: title, description, start: { dateTime: startsAt }, end: { dateTime: new Date(new Date(startsAt).getTime() + 60 * 60 * 1000).toISOString() }, attendees: [{ email: attendee }], conferenceData: { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } } })
+    body: JSON.stringify({ summary: title, description, start: { dateTime: startsAt }, end: { dateTime: (endsAt ? new Date(endsAt) : new Date(new Date(startsAt).getTime() + 60 * 60 * 1000)).toISOString() }, attendees: [{ email: attendee }], conferenceData: { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } } })
   })
   const event = await response.json()
   if (!response.ok) {
