@@ -11,6 +11,7 @@ const hashToken = (token) => createHash('sha256').update(token).digest('hex')
 const mapDbError = (error) => error.code === '23505' ? fail(409, error.constraint?.includes('student_id') ? 'That student number is already registered.' : error.constraint?.includes('employee_id') ? 'That employee ID is already in use.' : 'An account with that email already exists.') : error
 export async function registerStudent({ email, password, firstName, lastName, studentId, yearLevel, section }) {
   if (![email, password, firstName, lastName, studentId, yearLevel, section].every((value) => typeof value === 'string' && value.trim())) throw fail(400, 'Complete all required student registration fields.')
+  if (!/^\d{4}-\d{5}-MN-\d$/.test(studentId.trim())) throw fail(400, 'Enter your student ID in the format ####-#####-MN-# (for example, 2025-12345-MN-1).')
   password = password.trim()
   if (!/^\S+@\S+\.\S+$/.test(email.trim()) || password.length < 8) throw fail(400, 'Enter a valid email and a password of at least 8 characters.')
   try {
