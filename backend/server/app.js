@@ -7,6 +7,18 @@ import appointmentRoutes from './routes/appointmentRoutes.js'
 import messageRoutes from './routes/messageRoutes.js'
 import googleRoutes from './routes/googleRoutes.js'
 const app = express()
+const allowedOrigins = (process.env.CORS_ORIGINS ?? process.env.APP_URL ?? 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean)
+app.use((req, res, next) => {
+  const origin = req.headers.origin
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(origin && !allowedOrigins.includes(origin) ? 403 : 204)
+  next()
+})
 app.use(express.json({ limit: '20kb' }))
 app.get('/api/health', async (_req, res, next) => {
   try { await pool.query('SELECT 1'); res.json({ status: 'ok', database: 'connected' }) } catch (error) { next(error) }
