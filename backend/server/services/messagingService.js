@@ -2,14 +2,14 @@ import { pool } from '../config/database.js'
 const fail = (status, message) => Object.assign(new Error(message), { status })
 
 export async function listConversations(user) {
-  const col = user.role === 'student' ? 'faculty_id' : 'student_id'
-  const result = await pool.query(`SELECT c.id, c.student_id, c.faculty_id, p.name participant_name, p.email participant_email, p.role participant_role, m.body last_message, m.created_at last_message_at, (SELECT COUNT(*) FROM messages unread WHERE unread.conversation_id=c.id AND unread.sender_id<>$1 AND unread.read_at IS NULL) unread_count FROM conversations c JOIN users p ON p.id=c.${col} LEFT JOIN LATERAL (SELECT body,created_at FROM messages WHERE conversation_id=c.id ORDER BY id DESC LIMIT 1) m ON TRUE WHERE c.student_id=$1 OR c.faculty_id=$1 ORDER BY COALESCE(m.created_at,c.created_at) DESC`, [user.id])
+  const col = user.role === 'student' ? 'faculty_id' : user.role === 'superadmin' ? 'faculty_id' : 'student_id'
+  const result = await pool.query(`SELECT c.id, c.student_id, c.faculty_id, p.id participant_id, p.name participant_name, p.email participant_email, p.role participant_role, m.body last_message, m.created_at last_message_at, (SELECT COUNT(*) FROM messages unread WHERE unread.conversation_id=c.id AND unread.sender_id<>$1 AND unread.read_at IS NULL) unread_count FROM conversations c JOIN users p ON p.id=c.${col} LEFT JOIN LATERAL (SELECT body,created_at FROM messages WHERE conversation_id=c.id ORDER BY id DESC LIMIT 1) m ON TRUE WHERE c.student_id=$1 OR c.faculty_id=$1 ORDER BY COALESCE(m.created_at,c.created_at) DESC`, [user.id])
   return result.rows
 }
 
 export async function startConversation(user, facultyId) {
-  if (user.role !== 'student') throw fail(403, 'Students start conversations from the faculty directory.')
-  const faculty = await pool.query("SELECT id FROM users WHERE id=$1 AND role IN ('faculty','superadmin') AND suspended_at IS NULL", [facultyId])
+  if (!['student', 'superadmin'].includes(user.role)) throw fail(403, 'Only students and superadmins can start faculty conversations.')
+  const faculty = await pool.query("SELECT id FROM users WHERE id=$1 AND role='faculty' AND suspended_at IS NULL", [facultyId])
   if (!faculty.rowCount) throw fail(404, 'Faculty account was not found.')
   const result = await pool.query('INSERT INTO conversations (student_id,faculty_id) VALUES ($1,$2) ON CONFLICT (student_id,faculty_id) DO UPDATE SET student_id=EXCLUDED.student_id RETURNING id', [user.id, facultyId])
   return { id: String(result.rows[0].id) }
@@ -37,6 +37,6 @@ export async function sendMessage(user, id, body) {
 }
 
 export async function listFacultyDirectory() {
-  const result = await pool.query("SELECT id,name,email FROM users WHERE role IN ('faculty','superadmin') AND suspended_at IS NULL AND email_verified=TRUE AND must_change_password=FALSE ORDER BY name")
+  const result = await pool.query("SELECT id,name,email FROM users WHERE role='faculty' AND suspended_at IS NULL ORDER BY name")
   return result.rows.map((row) => ({ id: String(row.id), name: row.name, email: row.email }))
 }

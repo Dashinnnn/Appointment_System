@@ -11,6 +11,7 @@ const hashToken = (token) => createHash('sha256').update(token).digest('hex')
 const mapDbError = (error) => error.code === '23505' ? fail(409, error.constraint?.includes('student_id') ? 'That student number is already registered.' : error.constraint?.includes('employee_id') ? 'That employee ID is already in use.' : 'An account with that email already exists.') : error
 export async function registerStudent({ email, password, firstName, lastName, studentId, yearLevel, section }) {
   if (![email, password, firstName, lastName, studentId, yearLevel, section].every((value) => typeof value === 'string' && value.trim())) throw fail(400, 'Complete all required student registration fields.')
+  if (!/^\d{4}-\d{5}-MN-\d$/.test(studentId.trim())) throw fail(400, 'Enter your student ID in the format ####-#####-MN-# (for example, 2025-12345-MN-1).')
   password = password.trim()
   if (!/^\S+@\S+\.\S+$/.test(email.trim()) || password.length < 8) throw fail(400, 'Enter a valid email and a password of at least 8 characters.')
   try {
@@ -66,12 +67,13 @@ export async function currentUser(id) {
   if (row.suspended_at) throw fail(401, 'This account has been suspended.')
   return toPublicUser(row)
 }
-export async function createFaculty({ email }) {
+export async function createFaculty({ email, firstName, lastName }) {
+  if (![firstName, lastName].every((value) => typeof value === 'string' && value.trim())) throw fail(400, 'Enter the professor’s first and last name.')
   if (typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email.trim())) throw fail(400, 'Enter a valid professor email address.')
   const temporaryPassword = randomBytes(12).toString('base64url')
   try {
     const cleanEmail = email.trim().toLowerCase()
-    const name = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+    const name = `${firstName.trim()} ${lastName.trim()}`
     const row = await users.createFaculty({ name, email: cleanEmail, passwordHash: await bcrypt.hash(temporaryPassword, 12) })
     try { await sendFacultyCredentials(cleanEmail, name, temporaryPassword) } catch (error) { await users.deleteUser(row.id); throw error }
     return toPublicUser(row)
