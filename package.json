@@ -10,6 +10,7 @@
     "server": "node backend/server/index.js",
     "dev:server": "node --watch backend/server/index.js",
     "db:migrate": "node backend/server/scripts/migrate.js",
+    "db:purge:accounts": "node backend/server/scripts/purgeNonSuperadminAccounts.js",
     "seed:local": "node backend/server/scripts/seedLocal.js",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
