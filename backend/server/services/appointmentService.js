@@ -37,9 +37,10 @@ const publicAppointment = (row) => {
 const selection = `SELECT a.*, s.name student_name, s.email student_email, s.student_id student_number, s.year_level, s.section, f.name faculty_name, f.email faculty_email FROM appointments a JOIN users s ON s.id=a.student_id JOIN users f ON f.id=a.faculty_id`
 
 export async function getAvailability(user) {
+  if (user.role === 'superadmin') throw fail(403, 'Superadmin accounts cannot manage or book appointments.')
   const requestedFaculty = Number(user.facultyId)
   if (Number.isInteger(requestedFaculty) && requestedFaculty > 0) {
-    const faculty = await pool.query("SELECT id FROM users WHERE id=$1 AND role IN ('faculty','superadmin') AND suspended_at IS NULL", [requestedFaculty])
+    const faculty = await pool.query("SELECT id FROM users WHERE id=$1 AND role='faculty' AND suspended_at IS NULL", [requestedFaculty])
     if (!faculty.rowCount) throw fail(404, 'Faculty account was not found.')
     await ensureFacultyAvailability(requestedFaculty)
     return (await pool.query('SELECT weekday AS "day",to_char(starts_at,\'HH24:MI\') AS "start",to_char(ends_at,\'HH24:MI\') AS "end",enabled FROM faculty_availability WHERE faculty_id=$1 ORDER BY weekday', [requestedFaculty])).rows
@@ -53,7 +54,7 @@ export async function getAvailability(user) {
   return result.rows
 }
 export async function saveAvailability(user, days) {
-  if (!['faculty','superadmin'].includes(user.role)) throw fail(403, 'Only faculty can update consultation availability.')
+  if (user.role !== 'faculty') throw fail(403, 'Only faculty can update consultation availability.')
   if (!Array.isArray(days) || days.length !== 6) throw fail(400, 'Provide availability for all six weekdays.')
   const client = await pool.connect()
   try {
@@ -68,6 +69,7 @@ export async function saveAvailability(user, days) {
 }
 
 export async function listAppointments(user) {
+  if (user.role === 'superadmin') throw fail(403, 'Superadmin accounts cannot manage appointments.')
   await expireAppointments()
   const where = user.role === 'student' ? 'a.student_id=$1' : 'a.faculty_id=$1'
   const result = await pool.query(`${selection} WHERE ${where} ORDER BY a.starts_at`, [user.id])
@@ -86,7 +88,7 @@ export async function createAppointment(user, data) {
   if (!Number.isFinite(date.getTime()) || date.getTime() < Date.now()) throw fail(400, 'Choose a future date and time.')
   const endDate = endsAt ? new Date(endsAt) : new Date(date.getTime() + 60 * 60 * 1000)
   if (!Number.isFinite(endDate.getTime()) || endDate <= date) throw fail(400, 'Choose an end time after the start time.')
-  const faculty = await pool.query("SELECT id,name,email FROM users WHERE id=$1 AND role IN ('faculty','superadmin') AND suspended_at IS NULL", [facultyId])
+  const faculty = await pool.query("SELECT id,name,email FROM users WHERE id=$1 AND role='faculty' AND suspended_at IS NULL", [facultyId])
   if (!faculty.rowCount) throw fail(404, 'Faculty account was not found.')
   await ensureFacultyAvailability(facultyId)
   await validateAvailabilityRange(facultyId, date, endDate)
@@ -102,6 +104,7 @@ export async function getAppointment(id) {
 }
 
 export async function updateAppointment(user, id, data) {
+  if (user.role !== 'faculty') throw fail(403, 'Only faculty can update appointments.')
   const { row } = await getAppointment(id)
   if (!['faculty', 'superadmin'].includes(user.role) || Number(row.faculty_id) !== Number(user.id)) throw fail(403, 'Only the assigned professor can update this appointment.')
   const { action, startsAt, endsAt, location, facultyNote, returnAt } = data

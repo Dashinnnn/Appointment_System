@@ -67,12 +67,13 @@ export async function currentUser(id) {
   if (row.suspended_at) throw fail(401, 'This account has been suspended.')
   return toPublicUser(row)
 }
-export async function createFaculty({ email }) {
+export async function createFaculty({ email, firstName, lastName }) {
+  if (![firstName, lastName].every((value) => typeof value === 'string' && value.trim())) throw fail(400, 'Enter the professor’s first and last name.')
   if (typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email.trim())) throw fail(400, 'Enter a valid professor email address.')
   const temporaryPassword = randomBytes(12).toString('base64url')
   try {
     const cleanEmail = email.trim().toLowerCase()
-    const name = cleanEmail.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+    const name = `${firstName.trim()} ${lastName.trim()}`
     const row = await users.createFaculty({ name, email: cleanEmail, passwordHash: await bcrypt.hash(temporaryPassword, 12) })
     try { await sendFacultyCredentials(cleanEmail, name, temporaryPassword) } catch (error) { await users.deleteUser(row.id); throw error }
     return toPublicUser(row)
