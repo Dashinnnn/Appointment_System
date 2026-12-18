@@ -9,14 +9,15 @@ export const toPublicUser = (row) => ({ id: Number(row.id), name: row.name, emai
 const session = (user) => ({ user, token: jwt.sign({ sub: String(user.id), role: user.role }, secret(), { expiresIn: '12h' }) })
 const hashToken = (token) => createHash('sha256').update(token).digest('hex')
 const mapDbError = (error) => error.code === '23505' ? fail(409, error.constraint?.includes('student_id') ? 'That student number is already registered.' : error.constraint?.includes('employee_id') ? 'That employee ID is already in use.' : 'An account with that email already exists.') : error
-export async function registerStudent({ email, password, studentId, yearLevel, section }) {
-  if (![email, password, studentId, yearLevel, section].every((value) => typeof value === 'string' && value.trim())) throw fail(400, 'Complete all required student registration fields.')
+export async function registerStudent({ email, password, firstName, lastName, studentId, yearLevel, section }) {
+  if (![email, password, firstName, lastName, studentId, yearLevel, section].every((value) => typeof value === 'string' && value.trim())) throw fail(400, 'Complete all required student registration fields.')
   password = password.trim()
   if (!/^\S+@\S+\.\S+$/.test(email.trim()) || password.length < 8) throw fail(400, 'Enter a valid email and a password of at least 8 characters.')
   try {
     const rawToken = randomBytes(32).toString('hex')
     const id = studentId.trim()
-    const row = await users.createStudent({ name: `Student ${id}`, email: email.trim(), passwordHash: await bcrypt.hash(password, 12), studentId: id, yearLevel: yearLevel.trim(), section: section.trim(), verificationTokenHash: hashToken(rawToken), verificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) })
+    const name = `${firstName.trim()} ${lastName.trim()}`
+    const row = await users.createStudent({ name, email: email.trim(), passwordHash: await bcrypt.hash(password, 12), studentId: id, yearLevel: yearLevel.trim(), section: section.trim(), verificationTokenHash: hashToken(rawToken), verificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) })
     try { await sendVerificationEmail(row.email, row.name, `${process.env.APP_URL ?? 'http://localhost:5173'}/?verify=${rawToken}`) }
     catch (error) { await users.deleteUser(row.id); throw error }
     return { message: 'Account created. Check your email for a verification link before signing in.' }
