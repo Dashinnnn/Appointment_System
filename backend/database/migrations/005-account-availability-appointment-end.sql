@@ -12,5 +12,5 @@ CREATE TABLE IF NOT EXISTS faculty_availability (
   CHECK (ends_at > starts_at)
 );
 INSERT INTO faculty_availability (faculty_id,weekday,starts_at,ends_at)
-SELECT id, weekday, '07:00', '17:00' FROM users CROSS JOIN generate_series(1,6) weekday
+SELECT users.id, weekdays.weekday, '07:00', '17:00' FROM users CROSS JOIN generate_series(1,6) AS weekdays(weekday)
 WHERE role IN ('faculty','superadmin') ON CONFLICT DO NOTHING;

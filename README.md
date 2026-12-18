@@ -31,10 +31,18 @@ The local seed command creates this development account:
 | --- | --- | --- |
 | Superadmin | `superadmin@cpspa.local` | `CPSPAAdmin!2026` |
 
+To create three local faculty accounts after migrations, run `npm run seed:faculty` from `backend/` (or `docker compose exec backend node server/scripts/seedFaculty.js` with Docker):
+
+| Faculty | Email | Password |
+| --- | --- | --- |
+| Alicia Santos | `alicia.santos@cpspa.local` | `Faculty!2026A` |
+| Benjamin Reyes | `benjamin.reyes@cpspa.local` | `Faculty!2026B` |
+| Camille Mendoza | `camille.mendoza@cpspa.local` | `Faculty!2026C` |
+
 For local development, database defaults are defined in `docker/docker-compose.yml`. Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `JWT_SECRET`, and the email/Google settings from `.env.example` in the root `.env` file to override them. Never use the local defaults for a deployed system.
 
 Student registration creates an unverified account and sends a 24-hour verification link. Faculty accounts are provisioned by a superadmin; the temporary password is emailed and must be changed on first sign in. Appointments are stored in PostgreSQL and each request is manually reviewed. Faculty can confirm, reject, or reschedule. Document submission requests can move through waiting for the student, in progress, awaiting documents, and ready for pickup. Messages and read state are persisted in PostgreSQL and refreshed while a conversation is open.
 
-The seed command creates only the initial superadmin account. Use `npm run seed:local` after migrations for local development. In Docker, run `docker compose exec backend node server/scripts/seedLocal.js` once after the first startup. Do not deploy using the local seed credentials.
+Use `npm run seed:local` and `npm run seed:faculty` after migrations for local development. In Docker, run the matching scripts with `docker compose exec backend node server/scripts/<script>.js` after the first startup. Do not deploy using the local seed credentials.
 
 Create a production frontend build with `npm run build`.
