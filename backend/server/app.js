@@ -14,6 +14,7 @@ app.get('/api/health', async (_req, res, next) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/admin', requireAuth)
 app.use('/api/appointments', requireAuth)
+app.use('/api/availability', requireAuth)
 app.use('/api/conversations', requireAuth)
 app.use('/api/faculty', requireAuth)
 app.use('/api/google/authorize', requireAuth)

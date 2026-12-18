@@ -9,7 +9,7 @@ export async function listConversations(user) {
 
 export async function startConversation(user, facultyId) {
   if (user.role !== 'student') throw fail(403, 'Students start conversations from the faculty directory.')
-  const faculty = await pool.query("SELECT id FROM users WHERE id=$1 AND role IN ('faculty','superadmin')", [facultyId])
+  const faculty = await pool.query("SELECT id FROM users WHERE id=$1 AND role IN ('faculty','superadmin') AND suspended_at IS NULL", [facultyId])
   if (!faculty.rowCount) throw fail(404, 'Faculty account was not found.')
   const result = await pool.query('INSERT INTO conversations (student_id,faculty_id) VALUES ($1,$2) ON CONFLICT (student_id,faculty_id) DO UPDATE SET student_id=EXCLUDED.student_id RETURNING id', [user.id, facultyId])
   return { id: String(result.rows[0].id) }
@@ -37,6 +37,6 @@ export async function sendMessage(user, id, body) {
 }
 
 export async function listFacultyDirectory() {
-  const result = await pool.query("SELECT id,name,email FROM users WHERE role IN ('faculty','superadmin') AND email_verified=TRUE AND must_change_password=FALSE ORDER BY name")
+  const result = await pool.query("SELECT id,name,email FROM users WHERE role IN ('faculty','superadmin') AND suspended_at IS NULL AND email_verified=TRUE AND must_change_password=FALSE ORDER BY name")
   return result.rows.map((row) => ({ id: String(row.id), name: row.name, email: row.email }))
 }
